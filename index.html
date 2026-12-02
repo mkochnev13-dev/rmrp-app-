@@ -822,7 +822,7 @@ window.sendLexMessage = async function() {
     const input = document.getElementById("lex-input"), text = input.value.trim();
     if (!text) return;
     const currentRole = lexRoles[lexRoleIdx];
-    const cacheKey = "rmrp_v2_cache_" + currentRole + "_" + text.toLowerCase();
+        const cacheKey = "rmrp_v3_cache_" + currentRole + "_" + text.toLowerCase();
     const cachedReply = localStorage.getItem(cacheKey);
     if (cachedReply) {
         input.value = "";
@@ -838,25 +838,32 @@ window.sendLexMessage = async function() {
         const laws = await ensureLawsLoaded();
         if (parsedLawCards.length === 0) parsedLawCards = parseLawsToCards(laws);
 
-        const rawWords = text.toLowerCase().replace(/[^а-яa-z0-9.\s]/gi, " ").split(/\s+/).filter(w => w.length >= 2);
+        const stopWords = ["для", "при", "или", "как", "что", "порядке", "порядок", "сотрудника", "сотруднику", "гражданина", "лицо", "лицом"];
+        const rawWords = text.toLowerCase().replace(/[^а-яa-z0-9.\s]/gi, " ").split(/\s+/).filter(w => w.length >= 3 && !stopWords.includes(w));
         const stems = rawWords.map(w => /^[0-9.]+$/.test(w) ? w : (w.length > 5 ? w.slice(0, w.length - 2) : (w.length > 4 ? w.slice(0, -1) : w)));
 
         const scored = parsedLawCards.map(c => {
-            const hay = (c.tag + " " + c.num + " " + c.title + " " + c.body.join(" ")).toLowerCase();
+            const titleHay = (c.tag + " " + c.num + " " + c.title).toLowerCase();
+            const bodyHay = c.body.join(" ").toLowerCase();
             let score = 0;
+            if (c.tag === "УК" || c.tag === "КоАП" || c.tag === "ПК" || c.tag === "ФЗ о Полиции") score += 4;
             stems.forEach(s => {
-                if (hay.includes(s)) score += (/^[0-9.]+$/.test(s) ? 15 : 3);
+                if (/^[0-9.]+$/.test(s) && titleHay.includes(s)) score += 25;
+                else {
+                    if (titleHay.includes(s)) score += 8;
+                    if (bodyHay.includes(s)) score += 3;
+                }
             });
             return { card: c, score };
-        }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 5);
+        }).filter(x => x.score > 4).sort((a, b) => b.score - a.score).slice(0, 10);
 
         if (scored.length === 0) {
             loading.remove();
-            appendLexBubble(false, "• Суть: Точных статей по этому запросу в базе RMRP не найдено.\n• Закон: Укажите номер статьи (например: 37.1, 8.7) или ключевое слово из кодекса.\n• Детали: Попробуйте переформулировать запрос одним-двумя словами.", currentRole);
+            appendLexBubble(false, "• Суть: Точных статей по этому запросу в базе RMRP не найдено.\n• Закон: Укажите номер статьи (например: 37.1, 8.7) или ключевое слово.\n• Детали: Попробуйте переформулировать запрос.", currentRole);
             return;
         }
 
-        const contextText = scored.map(x => "[" + x.card.tag + " ст." + x.card.num + " " + x.card.title + "] " + x.card.body.join(" ").slice(0, 450)).join("\n");
+        const contextText = scored.map(x => "[" + x.card.fullLaw + " | " + x.card.tag + " ст." + x.card.num + " — " + x.card.title + "] " + x.card.body.join(" ").slice(0, 500)).join("\n");
 
         const sysPrompt = "Ты помощник ИСКЛЮЧИТЕЛЬНО по тексту законов RMRP ниже. " +
             "ЗАПРЕЩЕНО называть любые статьи, штрафы или сроки, которых НЕТ в списке ниже! " +
