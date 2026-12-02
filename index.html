@@ -261,7 +261,7 @@ button:active { transform: scale(0.94); }
 <script>
 const PROXY_API_URL = ["https:", "", "api.proxyapi.ru", "openai", "v1"].join("/");
 const PROXY_API_KEY = "sk-80sbXzhD8Sy3nWOdJqm5P6DL39JeinwC";
-const AI_MODEL = "gpt-4o-mini";
+const AI_MODEL = "gpt-4.1-nano";
 
 let currentDevId = null, timerInterval = null, timerSecondsLeft = 0;
 let currentUsedReq = 0, currentLimitReq = 50, currentLastReset = null, resetCountdownInterval = null;
@@ -820,9 +820,18 @@ function appendLexBubble(isUser, text, roleLabel) {
 window.sendLexMessage = async function() {
     const input = document.getElementById("lex-input"), text = input.value.trim();
     if (!text) return;
+    const currentRole = lexRoles[lexRoleIdx];
+    const cacheKey = "rmrp_ai_cache_" + currentRole + "_" + text.toLowerCase();
+    const cachedReply = localStorage.getItem(cacheKey);
+    if (cachedReply) {
+        input.value = "";
+        appendLexBubble(true, text);
+        appendLexBubble(false, cachedReply, currentRole);
+        return;
+    }
     const u = getLocalUsage(currentLimitReq);
     if (u.used >= u.limit) { appendLexBubble(false, "Дневной лимит ИИ-запросов исчерпан.", "СИСТЕМА"); return; }
-    const currentRole = lexRoles[lexRoleIdx]; input.value = ""; appendLexBubble(true, text);
+    input.value = ""; appendLexBubble(true, text);
     const loading = appendLexBubble(false, "Ищу статьи в законах RMRP...", currentRole);
     try {
         const laws = await ensureLawsLoaded();
@@ -834,35 +843,32 @@ window.sendLexMessage = async function() {
             let score = 0;
             words.forEach(w => { if (hay.includes(w)) score += (w.match(/^[0-9.]+$/) ? 10 : 2); });
             return { card: c, score };
-        }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 6);
+        }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
 
-        let contextText = "";
-        if (scored.length > 0) {
-            contextText = scored.map(x => "[" + x.card.tag + " ст." + x.card.num + " " + x.card.title + "] " + x.card.body.join(" ")).join("\n");
-        } else {
-            contextText = laws.map(l => (l.title || "") + ": " + (l.content || "").slice(0, 1200)).join("\n");
-        }
+        const contextText = scored.length > 0
+            ? scored.map(x => x.card.tag + " ст." + x.card.num + " " + x.card.title + ": " + x.card.body.join(" ").slice(0, 400)).join("\n")
+            : "Точных статей в базе RMRP не найдено.";
 
-        const sysPrompt = "Ты помощник строго по игровым законам сервера RMRP (GTA 5 RP Москва). Законы РФ использовать запрещено. Роль: " + currentRole + ".\n" +
-            "Статьи RMRP:\n" + contextText + "\n" +
-            "Отвечай кратко по структуре:\n• Суть:\n• Закон: (только статьи, штрафы и сроки из текста выше)\n• Детали:\n• Фраза в войс:";
+        const sysPrompt = "Юрист RMRP (GTA 5 RP). Законы РФ запрещены. Роль: " + currentRole + ".\nБаза:\n" + contextText + "\nФормат:\n• Суть:\n• Закон:\n• Детали:\n• Фраза в войс:";
 
         const res = await fetch(PROXY_API_URL + "/chat/completions", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": "Bearer " + PROXY_API_KEY },
-            body: JSON.stringify({ model: AI_MODEL, messages: [{ role: "system", content: sysPrompt }, { role: "user", content: text }], temperature: 0.15, max_tokens: 450 })
+            body: JSON.stringify({ model: AI_MODEL, messages: [{ role: "system", content: sysPrompt }, { role: "user", content: text }], temperature: 0.1, max_tokens: 300 })
         });
         const data = await res.json();
         loading.remove();
         const reply = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : (data.error ? "Ошибка API: " + data.error.message : "Нет ответа.");
         appendLexBubble(false, reply, currentRole);
         if (data.choices) {
+            localStorage.setItem(cacheKey, reply);
             const newUsed = u.used + 1;
             localStorage.setItem("rmrp_usage_cnt", String(newUsed));
             updateSubDisplay(null, newUsed, u.limit, u.lastReset);
         }
     } catch (e) { loading.remove(); appendLexBubble(false, "Ошибка соединения с ProxyAPI.", currentRole); }
 };
+
 
 
 let lexRec = null, lexChunks = [], lexIsRec = false;
