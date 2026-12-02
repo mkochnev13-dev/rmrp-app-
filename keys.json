@@ -4,7 +4,7 @@
     "device_id": null,
     "days": 30,
     "expires_at": null,
-    "is_banned": true,
+    "is_banned": false,
     "requests_limit": 50
   }
 ]
