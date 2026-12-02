@@ -1,5 +1,13 @@
 [
   {
+    "key_code": "RMRP-LSPD-GTAV",
+    "device_id": null,
+    "days": 30,
+    "expires_at": null,
+    "is_banned": false,
+    "requests_limit": 50
+  },
+  {
     "key_code": "RMRP-7WGV-ANQS",
     "device_id": null,
     "days": 3,
