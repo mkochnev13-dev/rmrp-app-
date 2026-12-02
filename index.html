@@ -823,15 +823,34 @@ window.sendLexMessage = async function() {
     const u = getLocalUsage(currentLimitReq);
     if (u.used >= u.limit) { appendLexBubble(false, "Дневной лимит ИИ-запросов исчерпан.", "СИСТЕМА"); return; }
     const currentRole = lexRoles[lexRoleIdx]; input.value = ""; appendLexBubble(true, text);
-    const loading = appendLexBubble(false, "Анализирую законы RMRP...", currentRole);
+    const loading = appendLexBubble(false, "Ищу статьи в законах RMRP...", currentRole);
     try {
         const laws = await ensureLawsLoaded();
-        const lawsContext = laws.map(l => (l.title || "") + ":\n" + (l.content || "").slice(0, 3500)).join("\n\n");
-        const sysPrompt = "Ты строгий и точный юридический помощник по законам сервера RMRP (GTA 5 RP Москва). Роль пользователя: " + currentRole + ". Опирайся на законы RMRP:\n" + lawsContext + "\nОтвечай строго по структуре:\n• Суть: (краткий ответ)\n• Закон: (точные статьи УК, КоАП, ПДД или ПК RMRP)\n• Детали: (порядок действий и нюансы)\n• Фраза в войс: (готовая короткая фраза для озвучки в голосовой чат)";
+        if (parsedLawCards.length === 0) parsedLawCards = parseLawsToCards(laws);
+
+        const words = text.toLowerCase().replace(/[^а-яa-z0-9.\s]/gi, " ").split(/\s+/).filter(w => w.length >= 2);
+        const scored = parsedLawCards.map(c => {
+            const hay = (c.tag + " " + c.num + " " + c.title + " " + c.body.join(" ")).toLowerCase();
+            let score = 0;
+            words.forEach(w => { if (hay.includes(w)) score += (w.match(/^[0-9.]+$/) ? 10 : 2); });
+            return { card: c, score };
+        }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 6);
+
+        let contextText = "";
+        if (scored.length > 0) {
+            contextText = scored.map(x => "[" + x.card.tag + " ст." + x.card.num + " " + x.card.title + "] " + x.card.body.join(" ")).join("\n");
+        } else {
+            contextText = laws.map(l => (l.title || "") + ": " + (l.content || "").slice(0, 1200)).join("\n");
+        }
+
+        const sysPrompt = "Ты помощник строго по игровым законам сервера RMRP (GTA 5 RP Москва). Законы РФ использовать запрещено. Роль: " + currentRole + ".\n" +
+            "Статьи RMRP:\n" + contextText + "\n" +
+            "Отвечай кратко по структуре:\n• Суть:\n• Закон: (только статьи, штрафы и сроки из текста выше)\n• Детали:\n• Фраза в войс:";
+
         const res = await fetch(PROXY_API_URL + "/chat/completions", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": "Bearer " + PROXY_API_KEY },
-            body: JSON.stringify({ model: AI_MODEL, messages: [{ role: "system", content: sysPrompt }, { role: "user", content: text }], temperature: 0.3 })
+            body: JSON.stringify({ model: AI_MODEL, messages: [{ role: "system", content: sysPrompt }, { role: "user", content: text }], temperature: 0.15, max_tokens: 450 })
         });
         const data = await res.json();
         loading.remove();
@@ -844,6 +863,7 @@ window.sendLexMessage = async function() {
         }
     } catch (e) { loading.remove(); appendLexBubble(false, "Ошибка соединения с ProxyAPI.", currentRole); }
 };
+
 
 let lexRec = null, lexChunks = [], lexIsRec = false;
 window.toggleLexVoice = async function() {
