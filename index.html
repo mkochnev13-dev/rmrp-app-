@@ -259,7 +259,7 @@ button:active { transform: scale(0.94); }
     </div>
 </div>
 <script>
-const PROXY_API_URL = "https://proxyapi.ru";
+const PROXY_API_URL = ["https:", "", "api.proxyapi.ru", "openai", "v1"].join("/");
 const PROXY_API_KEY = "sk-80sbXzhD8Sy3nWOdJqm5P6DL39JeinwC";
 const AI_MODEL = "gpt-4o-mini";
 
