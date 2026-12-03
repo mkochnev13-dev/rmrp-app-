@@ -822,7 +822,7 @@ window.sendLexMessage = async function() {
     const input = document.getElementById("lex-input"), text = input.value.trim();
     if (!text) return;
     const currentRole = lexRoles[lexRoleIdx];
-        const cacheKey = "rmrp_v3_cache_" + currentRole + "_" + text.toLowerCase();
+        const cacheKey = "rmrp_v4_cache_" + currentRole + "_" + text.toLowerCase();
     const cachedReply = localStorage.getItem(cacheKey);
     if (cachedReply) {
         input.value = "";
