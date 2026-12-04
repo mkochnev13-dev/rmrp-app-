@@ -1,5 +1,13 @@
 [
   {
+    "key_code": "RMRP-3XBD-B5TU",
+    "device_id": null,
+    "days": 3,
+    "expires_at": null,
+    "is_banned": false,
+    "requests_limit": 50
+  },
+  {
     "key_code": "RMRP-KCG7-72YS",
     "device_id": null,
     "days": 7,
