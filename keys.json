@@ -1,5 +1,13 @@
 [
   {
+    "key_code": "RMRP-KLCQ-SEPK",
+    "device_id": null,
+    "days": 3650,
+    "expires_at": null,
+    "is_banned": false,
+    "requests_limit": 50
+  },
+  {
     "key_code": "RMRP-U86L-T34U",
     "device_id": null,
     "days": 7,
