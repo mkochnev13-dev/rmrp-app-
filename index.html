@@ -822,7 +822,7 @@ window.sendLexMessage = async function() {
     const input = document.getElementById("lex-input"), text = input.value.trim();
     if (!text) return;
     const currentRole = lexRoles[lexRoleIdx];
-        const cacheKey = "rmrp_v4_cache_" + currentRole + "_" + text.toLowerCase();
+    const cacheKey = "rmrp_v5_cache_" + currentRole + "_" + text.toLowerCase();
     const cachedReply = localStorage.getItem(cacheKey);
     if (cachedReply) {
         input.value = "";
@@ -838,12 +838,11 @@ window.sendLexMessage = async function() {
         const laws = await ensureLawsLoaded();
         if (parsedLawCards.length === 0) parsedLawCards = parseLawsToCards(laws);
 
-        const stopWords = ["для", "при", "или", "как", "что", "порядке", "порядок", "сотрудника", "сотруднику", "гражданина", "лицо", "лицом"];
         let searchQuery = text.toLowerCase();
         if (searchQuery.includes("миранд")) searchQuery += " задержан права адвокат звонок молчание";
+
         const stopWords = ["для", "при", "или", "как", "что", "порядке", "порядок", "правило", "сотрудника", "сотруднику", "гражданина", "лицо", "лицом"];
         const rawWords = searchQuery.replace(/[^а-яa-z0-9.\s]/gi, " ").split(/\s+/).filter(w => w.length >= 3 && !stopWords.includes(w));
-        const rawWords = text.toLowerCase().replace(/[^а-яa-z0-9.\s]/gi, " ").split(/\s+/).filter(w => w.length >= 3 && !stopWords.includes(w));
         const stems = rawWords.map(w => /^[0-9.]+$/.test(w) ? w : (w.length > 5 ? w.slice(0, w.length - 2) : (w.length > 4 ? w.slice(0, -1) : w)));
 
         const scored = parsedLawCards.map(c => {
@@ -859,7 +858,7 @@ window.sendLexMessage = async function() {
                 }
             });
             return { card: c, score };
-        }).filter(x => x.score > 4).sort((a, b) => b.score - a.score).slice(0, 10);
+        }).filter(x => x.score > 4).sort((a, b) => b.score - a.score).slice(0, 8);
 
         if (scored.length === 0) {
             loading.remove();
@@ -867,13 +866,13 @@ window.sendLexMessage = async function() {
             return;
         }
 
-        const contextText = scored.map(x => "[" + x.card.fullLaw + " | " + x.card.tag + " ст." + x.card.num + " — " + x.card.title + "] " + x.card.body.join(" ").slice(0, 500)).join("\n");
+        const contextText = scored.map(x => "[" + x.card.fullLaw + " | " + x.card.tag + " ст." + x.card.num + " — " + x.card.title + "] " + x.card.body.join(" ").slice(0, 450)).join("\n");
 
         const sysPrompt = "Ты помощник ИСКЛЮЧИТЕЛЬНО по тексту законов RMRP ниже. " +
             "ЗАПРЕЩЕНО называть любые статьи, штрафы или сроки, которых НЕТ в списке ниже! " +
             "Если ответа нет в тексте ниже — напиши: 'Не найдено в базе RMRP'. Роль: " + currentRole + ".\n\n" +
             "СТАТЬИ RMRP:\n" + contextText + "\n\n" +
-            "Отвечай строго по структуре:\n• Суть:\n• Закон: (только из текста выше)\n• Детали:\n• Фраза в войс:";
+            "Отвечай кратко по структуре:\n• Суть:\n• Закон: (только из текста выше)\n• Детали:\n• Фраза в войс:";
 
         const res = await fetch(PROXY_API_URL + "/chat/completions", {
             method: "POST",
@@ -892,6 +891,7 @@ window.sendLexMessage = async function() {
         }
     } catch (e) { loading.remove(); appendLexBubble(false, "Ошибка соединения с ProxyAPI.", currentRole); }
 };
+
 
 
 
