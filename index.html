@@ -839,7 +839,7 @@ window.sendLexMessage = async function() {
         if (parsedLawCards.length === 0) parsedLawCards = parseLawsToCards(laws);
 
         const stopWords = ["для", "при", "или", "как", "что", "порядке", "порядок", "сотрудника", "сотруднику", "гражданина", "лицо", "лицом"];
-                let searchQuery = text.toLowerCase();
+        let searchQuery = text.toLowerCase();
         if (searchQuery.includes("миранд")) searchQuery += " задержан права адвокат звонок молчание";
         const stopWords = ["для", "при", "или", "как", "что", "порядке", "порядок", "правило", "сотрудника", "сотруднику", "гражданина", "лицо", "лицом"];
         const rawWords = searchQuery.replace(/[^а-яa-z0-9.\s]/gi, " ").split(/\s+/).filter(w => w.length >= 3 && !stopWords.includes(w));
