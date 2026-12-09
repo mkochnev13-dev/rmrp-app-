@@ -1,5 +1,13 @@
 [
   {
+    "key_code": "RMRP-ZR9N-2M2T",
+    "device_id": null,
+    "days": 3,
+    "expires_at": null,
+    "is_banned": false,
+    "requests_limit": 50
+  },
+  {
     "key_code": "RMRP-K2GK-LDSB",
     "device_id": null,
     "days": 30,
