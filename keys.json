@@ -1,5 +1,13 @@
 [
   {
+    "key_code": "RMRP-BGAW-M6M2",
+    "device_id": null,
+    "days": 3650,
+    "expires_at": null,
+    "is_banned": false,
+    "requests_limit": 50
+  },
+  {
     "key_code": "RMRP-D8F5-V8B9",
     "device_id": null,
     "days": 14,
