@@ -16,14 +16,6 @@
     "requests_limit": 50
   },
   {
-    "key_code": "RMRP-3XJY-Z9FW",
-    "device_id": null,
-    "days": 90,
-    "expires_at": null,
-    "is_banned": false,
-    "requests_limit": 50
-  },
-  {
     "key_code": "RMRP-8FUR-XMLH",
     "device_id": null,
     "days": 3650,
