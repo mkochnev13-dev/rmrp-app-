@@ -16,14 +16,6 @@
     "requests_limit": 50
   },
   {
-    "key_code": "RMRP-CT97-WR9F",
-    "device_id": null,
-    "days": 3650,
-    "expires_at": null,
-    "is_banned": false,
-    "requests_limit": 50
-  },
-  {
     "key_code": "RMRP-YZW9-NW85",
     "device_id": null,
     "days": 8,
