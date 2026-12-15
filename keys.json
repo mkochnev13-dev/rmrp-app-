@@ -1,5 +1,13 @@
 [
   {
+    "key_code": "RMRP-VUMQ-4RQP",
+    "device_id": null,
+    "days": 90,
+    "expires_at": null,
+    "is_banned": false,
+    "requests_limit": 50
+  },
+  {
     "key_code": "RMRP-4F6F-59ZN",
     "device_id": null,
     "days": 7,
