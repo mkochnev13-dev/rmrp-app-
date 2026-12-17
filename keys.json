@@ -1,5 +1,13 @@
 [
   {
+    "key_code": "RMRP-CC5R-E8SM",
+    "device_id": null,
+    "days": 30,
+    "expires_at": null,
+    "is_banned": false,
+    "requests_limit": 50
+  },
+  {
     "key_code": "RMRP-K5ZP-WWD7",
     "device_id": null,
     "days": 3650,
