@@ -16,14 +16,6 @@
     "requests_limit": 50
   },
   {
-    "key_code": "RMRP-5GFJ-GEJD",
-    "device_id": null,
-    "days": 3,
-    "expires_at": null,
-    "is_banned": true,
-    "requests_limit": 50
-  },
-  {
     "key_code": "RMRP-CL6E-989G",
     "device_id": null,
     "days": 8,
